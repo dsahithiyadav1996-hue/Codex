@@ -21,6 +21,56 @@
     "skuName": {
       "type": "string",
       "defaultValue": "Standard_LRS"
+    },
+    "allowBlobPublicAccess": {
+      "type": "bool",
+      "defaultValue": false,
+      "metadata": {
+        "description": "Controls whether blob containers can be made public."
+      }
+    },
+    "minimumTlsVersion": {
+      "type": "string",
+      "defaultValue": "TLS1_2",
+      "allowedValues": [
+        "TLS1_2"
+      ],
+      "metadata": {
+        "description": "Minimum TLS version accepted by the storage account."
+      }
+    },
+    "storageSupportsHttpsTrafficOnly": {
+      "type": "bool",
+      "defaultValue": true,
+      "metadata": {
+        "description": "Require HTTPS traffic for the storage account."
+      }
+    },
+    "enableBlobVersioning": {
+      "type": "bool",
+      "defaultValue": true,
+      "metadata": {
+        "description": "Enable versioning on the blob service."
+      }
+    },
+    "blobDeleteRetentionDays": {
+      "type": "int",
+      "defaultValue": 7,
+      "minValue": 1,
+      "maxValue": 365,
+      "metadata": {
+        "description": "Soft-delete retention period for blob data."
+      }
+    },
+    "storageTags": {
+      "type": "object",
+      "defaultValue": {
+        "managedBy": "arm-template",
+        "securityBaseline": "enabled"
+      },
+      "metadata": {
+        "description": "Tags applied to the storage account."
+      }
     }
   },
   "resources": [
@@ -33,8 +83,27 @@
         "name": "[parameters('skuName')]"
       },
       "kind": "StorageV2",
+      "tags": "[parameters('storageTags')]",
       "properties": {
-        "accessTier": "Hot"
+        "accessTier": "Hot",
+        "allowBlobPublicAccess": "[parameters('allowBlobPublicAccess')]",
+        "minimumTlsVersion": "[parameters('minimumTlsVersion')]",
+        "supportsHttpsTrafficOnly": "[parameters('storageSupportsHttpsTrafficOnly')]"
+      }
+    },
+    {
+      "type": "Microsoft.Storage/storageAccounts/blobServices",
+      "apiVersion": "2023-01-01",
+      "name": "[concat(parameters('storageAccountName'), '/default')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName'))]"
+      ],
+      "properties": {
+        "isVersioningEnabled": "[parameters('enableBlobVersioning')]",
+        "deleteRetentionPolicy": {
+          "enabled": true,
+          "days": "[parameters('blobDeleteRetentionDays')]"
+        }
       }
     },
     {
@@ -75,6 +144,14 @@
     "keyVaultName": {
       "type": "string",
       "value": "[parameters('keyVaultName')]"
+    },
+    "minimumTlsVersion": {
+      "type": "string",
+      "value": "[parameters('minimumTlsVersion')]"
+    },
+    "blobVersioningEnabled": {
+      "type": "bool",
+      "value": "[parameters('enableBlobVersioning')]"
     }
   }
 }
