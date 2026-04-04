@@ -4,6 +4,7 @@
   "parameters": {
     "storageAccountName": {
       "type": "string",
+      "defaultValue": "vamsiskrishna",
       "metadata": {
         "description": "Name of the storage account"
       }
