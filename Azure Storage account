@@ -4,9 +4,9 @@
   "parameters": {
     "storageAccountName": {
       "type": "string",
-      "defaultValue": "vamsiskrishna",
+      "defaultValue": "[toLower(concat('st', uniqueString(subscription().id, resourceGroup().id)))]",
       "metadata": {
-        "description": "Name of the storage account"
+        "description": "Globally unique name of the storage account (3-24 lowercase alphanumeric characters)."
       }
     },
     "location": {
@@ -15,6 +15,7 @@
     },
     "keyVaultName": {
       "type": "string",
+      "defaultValue": "[toLower(concat('kv', uniqueString(resourceGroup().id)))]",
       "metadata": {
         "description": "Name of the Key Vault"
       }
@@ -67,7 +68,8 @@
       "type": "object",
       "defaultValue": {
         "managedBy": "arm-template",
-        "securityBaseline": "enabled"
+        "securityBaseline": "enabled",
+        "workload": "storage"
       },
       "metadata": {
         "description": "Tags applied to the storage account."
@@ -153,6 +155,10 @@
     "blobVersioningEnabled": {
       "type": "bool",
       "value": "[parameters('enableBlobVersioning')]"
+    },
+    "deploymentLocation": {
+      "type": "string",
+      "value": "[parameters('location')]"
     }
   }
 }
